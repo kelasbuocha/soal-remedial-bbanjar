@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soal Remedial Bahasa Banjar - Papan Interaktif Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            banjar: {
+              dark: '#06241B',
+              emerald: '#0B3B2D',
+              mid: '#125440',
+              gold: '#E5B84B',
+              goldLight: '#F7D774',
+              goldDark: '#B88924',
+              cream: '#FDFBF7',
+              crimson: '#DC2626'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Pola Geometri Sasirangan Halus untuk Latar Belakang */
+    .sasirangan-bg {
+      background-color: #06241B;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(229, 184, 75, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(18, 84, 64, 0.45) 0%, transparent 50%),
+        repeating-linear-gradient(45deg, rgba(229, 184, 75, 0.03) 0px, rgba(229, 184, 75, 0.03) 2px, transparent 2px, transparent 18px),
+        repeating-linear-gradient(-45deg, rgba(229, 184, 75, 0.03) 0px, rgba(229, 184, 75, 0.03) 2px, transparent 2px, transparent 18px);
+    }
+
+    /* Animasi Denyut Peringatan 10 Detik */
+    @keyframes urgentPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+      }
+      50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 28px 6px rgba(220, 38, 38, 0.55);
+      }
+    }
+
+    .timer-urgent {
+      animation: urgentPulse 0.85s infinite ease-in-out;
+      background: linear-gradient(135deg, #991B1B, #DC2626) !important;
+      border-color: #FCA5A5 !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Custom Scrollbar untuk Modal Kunci Jawaban */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(6, 36, 27, 0.6);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B88924;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E5B84B;
+    }
+
+    /* Mencegah seleksi teks tidak sengaja saat disentuh di PID */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="sasirangan-bg text-banjar-cream min-h-screen w-screen overflow-x-hidden flex flex-col justify-between no-select">
+
+  <!-- ==================== GLOBAL TOP UTILITY BAR ==================== -->
+  <div id="top-utility-bar" class="w-full px-6 pt-4 pb-2 flex items-center justify-between z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-banjar-gold to-banjar-goldDark flex items-center justify-center shadow-lg text-banjar-dark font-extrabold text-xl">
+        ❖
+      </div>
+      <div class="hidden sm:block">
+        <p class="text-xs uppercase tracking-widest text-banjar-gold font-bold">Budaya & Bahasa Banjar · Kelas VI</p>
+        <p class="text-sm text-emerald-200/80 font-medium">Mode Tayangan Papan Interaktif Digital (PID)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <!-- Tombol Mute / Unmute Suara -->
+      <button id="btn-sound-toggle" onclick="toggleSound()" title="Suara Peringatan"
+        class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-banjar-emerald/90 hover:bg-banjar-mid border border-banjar-gold/30 text-banjar-cream font-semibold text-sm md:text-base transition active:scale-95 shadow-md">
+        <span id="icon-sound">🔊</span>
+        <span id="label-sound" class="hidden md:inline">Suara Aktif</span>
+      </button>
+
+      <!-- Tombol Layar Penuh (Fullscreen) -->
+      <button id="btn-fullscreen" onclick="toggleFullscreen()" title="Layar Penuh (PID)"
+        class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-banjar-emerald/90 hover:bg-banjar-mid border border-banjar-gold/30 text-banjar-goldLight font-semibold text-sm md:text-base transition active:scale-95 shadow-md">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <span id="label-fullscreen" class="hidden md:inline">Layar Penuh</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 1. HALAMAN DEPAN (LANDING SCREEN) ==================== -->
+  <main id="screen-landing" class="flex-1 flex items-center justify-center px-4 sm:px-8 py-3">
+    <div class="w-full max-w-6xl bg-banjar-emerald/85 backdrop-blur-md border-2 border-banjar-gold/40 rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-10 relative overflow-hidden">
+      
+      <!-- Ornamen Sudut Emas -->
+      <div class="absolute top-0 left-0 w-24 h-24 border-t-4 border-l-4 border-banjar-gold/60 rounded-tl-3xl pointer-events-none"></div>
+      <div class="absolute bottom-0 right-0 w-24 h-24 border-b-4 border-r-4 border-banjar-gold/60 rounded-br-3xl pointer-events-none"></div>
+
+      <!-- Header Judul -->
+      <div class="text-center mb-6 lg:mb-8">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-banjar-gold/20 border border-banjar-gold/50 text-banjar-goldLight font-bold text-xs sm:text-sm tracking-wider uppercase mb-3">
+          Evaluasi Pembelajaran Digital
+        </span>
+        <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-banjar-goldLight via-banjar-gold to-amber-300 tracking-tight drop-shadow">
+          SOAL REMEDIAL BAHASA BANJAR
+        </h1>
+        <p class="mt-2 sm:mt-3 text-base sm:text-xl lg:text-2xl text-emerald-100 font-semibold">
+          Mata Pelajaran: Budaya dan Bahasa Banjar · Kelas VI · Bab 1, Bab 2, dan Bab 3 (20 Soal Pilihan Ganda)
+        </p>
+      </div>
+
+      <!-- Konten Utama 2 Kolom (Petunjuk & Pengaturan Waktu) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch mb-7">
+        
+        <!-- Kolom Kiri: Petunjuk Pengerjaan -->
+        <div class="lg:col-span-6 bg-banjar-dark/70 border border-banjar-gold/30 rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-9 h-9 rounded-lg bg-banjar-gold/20 text-banjar-gold flex items-center justify-center font-bold text-lg">
+                📋
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-banjar-goldLight">Petunjuk Tayangan Soal</h2>
+            </div>
+            <ul class="space-y-3 text-emerald-50 text-base sm:text-lg leading-relaxed">
+              <li class="flex items-start gap-3">
+                <span class="text-banjar-gold font-bold mt-0.5">✦</span>
+                <span>Terdapat <strong>20 soal pilihan ganda</strong> (Bab 1: Guru Sekumpul, Bab 2: Batamat Qur’an, Bab 3: Bagasing).</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-banjar-gold font-bold mt-0.5">✦</span>
+                <span>Setiap halaman menampilkan <strong>1 soal</strong> dengan ukuran besar agar terbaca jelas dari seluruh sudut kelas.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-banjar-gold font-bold mt-0.5">✦</span>
+                <span>Soal akan <strong>otomatis berpindah</strong> ke nomor berikutnya apabila waktu yang ditentukan telah habis.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-red-400 font-bold mt-0.5">🔔</span>
+                <span><strong>Bunyi peringatan</strong> akan berbunyi setiap detik saat sisa waktu mencapai <strong>10 detik terakhir</strong>.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-emerald-800/80 text-sm text-emerald-300/90 italic">
+            *Tuliskan jawaban pada lembar jawaban masing-masing (A, B, C, atawa D).
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Pengaturan Durasi Waktu per Soal -->
+        <div class="lg:col-span-6 bg-banjar-dark/70 border border-banjar-gold/30 rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-banjar-gold/20 text-banjar-gold flex items-center justify-center font-bold text-lg">
+                  ⏱️
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-banjar-goldLight">Durasi Waktu per Soal</h2>
+              </div>
+              <span id="selected-duration-badge" class="px-3.5 py-1 rounded-xl bg-banjar-gold text-banjar-dark font-extrabold text-base sm:text-lg shadow">
+                30 Detik
+              </span>
+            </div>
+
+            <p class="text-emerald-200 text-sm sm:text-base mb-4">
+              Pilih durasi cepat di bawah ini atau masukkan angka kustom (minimal 10 detik):
+            </p>
+
+            <!-- Preset Tombol Waktu -->
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 mb-5">
+              <button type="button" onclick="selectPresetTime(15)" data-time="15"
+                class="preset-btn py-3 px-2 rounded-xl font-bold text-base sm:text-lg border-2 border-emerald-700 bg-banjar-emerald/60 hover:border-banjar-gold text-white transition active:scale-95">
+                15 dtk
+              </button>
+              <button type="button" onclick="selectPresetTime(30)" data-time="30"
+                class="preset-btn py-3 px-2 rounded-xl font-bold text-base sm:text-lg border-2 border-banjar-gold bg-banjar-gold text-banjar-dark transition active:scale-95 shadow-lg">
+                30 dtk
+              </button>
+              <button type="button" onclick="selectPresetTime(45)" data-time="45"
+                class="preset-btn py-3 px-2 rounded-xl font-bold text-base sm:text-lg border-2 border-emerald-700 bg-banjar-emerald/60 hover:border-banjar-gold text-white transition active:scale-95">
+                45 dtk
+              </button>
+              <button type="button" onclick="selectPresetTime(60)" data-time="60"
+                class="preset-btn py-3 px-2 rounded-xl font-bold text-base sm:text-lg border-2 border-emerald-700 bg-banjar-emerald/60 hover:border-banjar-gold text-white transition active:scale-95">
+                60 dtk
+              </button>
+              <button type="button" onclick="selectPresetTime(90)" data-time="90"
+                class="preset-btn py-3 px-2 rounded-xl font-bold text-base sm:text-lg border-2 border-emerald-700 bg-banjar-emerald/60 hover:border-banjar-gold text-white transition active:scale-95">
+                90 dtk
+              </button>
+            </div>
+
+            <!-- Input Kustom Detik dengan Tombol +/- Ramah Layar Sentuh -->
+            <div class="bg-banjar-emerald/50 border border-emerald-700/70 rounded-xl p-3.5 flex items-center justify-between gap-3">
+              <label for="custom-time-input" class="text-sm sm:text-base font-semibold text-emerald-100">
+                Waktu Kustom (detik):
+              </label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="adjustCustomTime(-5)"
+                  class="w-11 h-11 rounded-xl bg-banjar-dark hover:bg-banjar-mid border border-banjar-gold/40 text-banjar-gold font-extrabold text-xl flex items-center justify-center active:scale-95">
+                  −
+                </button>
+                <input id="custom-time-input" type="number" min="10" max="600" value="30" onchange="handleCustomTimeInput(this.value)"
+                  class="w-24 h-11 text-center rounded-xl bg-banjar-dark border-2 border-banjar-gold/60 text-white font-extrabold text-xl focus:outline-none focus:border-banjar-gold" />
+                <button type="button" onclick="adjustCustomTime(5)"
+                  class="w-11 h-11 rounded-xl bg-banjar-dark hover:bg-banjar-mid border border-banjar-gold/40 text-banjar-gold font-extrabold text-xl flex items-center justify-center active:scale-95">
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-emerald-800/80 flex items-center justify-between text-sm text-emerald-200">
+            <span>Estimasi Total Waktu Ujian:</span>
+            <span id="total-exam-estimate" class="font-bold text-banjar-goldLight">10 Menit 0 Detik</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Utama Halaman Depan -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+        <button onclick="startQuiz()"
+          class="w-full sm:w-auto flex-1 max-w-md py-4 px-8 rounded-2xl bg-gradient-to-r from-banjar-gold via-banjar-goldLight to-banjar-gold hover:brightness-105 text-banjar-dark font-extrabold text-xl sm:text-2xl shadow-xl shadow-banjar-gold/20 border-2 border-amber-200 flex items-center justify-center gap-3 transition transform active:scale-95">
+          <span>▶</span>
+          <span>Mulai Tayangkan Soal</span>
+        </button>
+
+        <button onclick="openAnswerKeyModal()"
+          class="w-full sm:w-auto py-4 px-7 rounded-2xl bg-banjar-dark/90 hover:bg-banjar-mid text-banjar-goldLight font-bold text-lg sm:text-xl border-2 border-banjar-gold/50 flex items-center justify-center gap-3 transition transform active:scale-95 shadow-lg">
+          <span>🔑</span>
+          <span>Lihat Kunci Jawaban</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 2. HALAMAN SOAL (1 HALAMAN = 1 SOAL) ==================== -->
+  <section id="screen-quiz" class="hidden flex-1 flex flex-col justify-between px-4 sm:px-8 py-2 max-w-[1600px] w-full mx-auto">
+    
+    <!-- Header Soal: Nomor, Progress Bar, Mode Pembahasan & Countdown Timer -->
+    <div class="bg-banjar-emerald/90 backdrop-blur-md border border-banjar-gold/40 rounded-2xl px-5 py-3 sm:px-7 sm:py-4 shadow-xl mb-3">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- Info Nomor Soal & Kategori Bab -->
+        <div class="flex items-center gap-4">
+          <div class="px-4 py-2 rounded-xl bg-banjar-gold text-banjar-dark font-extrabold text-xl sm:text-2xl shadow">
+            Soal <span id="q-current-num">1</span> <span class="font-semibold text-base sm:text-lg opacity-80">dari 20</span>
+          </div>
+          <div class="hidden md:block">
+            <span id="q-bab-badge" class="px-3 py-1 rounded-lg bg-banjar-dark/80 border border-banjar-gold/30 text-banjar-goldLight text-sm font-semibold">
+              Bab 1 · Keteladanan Guru Sekumpul
+            </span>
+          </div>
+        </div>
+
+        <!-- Kontrol Tengah: Toggle Mode Pembahasan (Opsional Guru) -->
+        <div class="flex items-center gap-3">
+          <button id="btn-discussion-mode" onclick="toggleDiscussionMode()"
+            class="px-4 py-2 rounded-xl border border-banjar-gold/40 bg-banjar-dark/70 hover:bg-banjar-mid text-sm sm:text-base font-semibold text-emerald-100 flex items-center gap-2 transition active:scale-95">
+            <span id="discussion-dot" class="w-3 h-3 rounded-full bg-emerald-400"></span>
+            <span id="discussion-label">Mode Tayangan Ujian</span>
+          </button>
+        </div>
+
+        <!-- Timer Countdown Besar -->
+        <div id="timer-box" class="flex items-center gap-3 px-5 py-2 rounded-2xl bg-banjar-dark border-2 border-banjar-gold transition-all duration-300 shadow-lg">
+          <span class="text-xl sm:text-2xl">⏳</span>
+          <div class="text-right">
+            <div class="text-[11px] uppercase tracking-wider font-bold opacity-80">Sisa Waktu</div>
+            <div id="timer-display" class="text-2xl sm:text-4xl font-extrabold tabular-nums leading-none">
+              00:30
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar Visual (Soal & Waktu) -->
+      <div class="mt-3 grid grid-cols-1 gap-1.5">
+        <div class="w-full h-2.5 bg-banjar-dark rounded-full overflow-hidden border border-emerald-800">
+          <div id="time-progress-bar" class="h-full bg-gradient-to-r from-banjar-gold to-banjar-goldLight transition-all duration-300" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Area Konten Utama Soal & Pilihan Ganda -->
+    <div class="relative flex-1 flex flex-col justify-center bg-banjar-cream text-slate-900 rounded-3xl border-4 border-banjar-gold/80 shadow-2xl p-5 sm:p-8 lg:p-10 my-1 overflow-hidden">
+      
+      <!-- Overlay Jeda (Pause) -->
+      <div id="pause-overlay" class="hidden absolute inset-0 z-20 bg-banjar-dark/95 backdrop-blur-md flex flex-col items-center justify-center text-center p-6">
+        <div class="w-20 h-20 rounded-full bg-banjar-gold/20 border-2 border-banjar-gold flex items-center justify-center text-4xl mb-4 animate-bounce">
+          ⏸️
+        </div>
+        <h3 class="font-serif text-3xl sm:text-5xl font-extrabold text-banjar-goldLight tracking-wide mb-2">
+          WAKTU DIJEDA
+        </h3>
+        <p class="text-emerald-100 text-lg sm:text-xl max-w-xl mb-6">
+          Hitung mundur dihentikan sementara. Tekan tombol di bawah untuk melanjutkan tayangan soal.
+        </p>
+        <button onclick="togglePause()"
+          class="px-8 py-4 rounded-2xl bg-banjar-gold hover:bg-banjar-goldLight text-banjar-dark font-extrabold text-xl sm:text-2xl shadow-xl transition active:scale-95">
+          ▶ Lanjutkan Waktu
+        </button>
+      </div>
+
+      <!-- Teks Pertanyaan -->
+      <div class="mb-6 lg:mb-8">
+        <div class="flex items-start gap-4">
+          <span id="q-number-circle" class="shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-banjar-emerald text-banjar-goldLight font-extrabold text-xl sm:text-3xl flex items-center justify-center shadow-md">
+            1
+          </span>
+          <h2 id="q-text" class="text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold text-slate-900 leading-snug tracking-tight">
+            Memuat pertanyaan...
+          </h2>
+        </div>
+      </div>
+
+      <!-- Grid Pilihan Jawaban A, B, C, D (2x2 di layar lebar) -->
+      <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
+        <!-- Diisi secara dinamis oleh JS -->
+      </div>
+
+      <!-- Banner Umpan Balik Mode Pembahasan -->
+      <div id="discussion-feedback" class="hidden mt-5 px-5 py-3 rounded-2xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 font-bold text-base sm:text-lg flex items-center justify-between">
+        <span id="discussion-feedback-text">Kunci Jawaban: B</span>
+        <span class="text-sm font-semibold text-emerald-700">Mode Pembahasan Aktif</span>
+      </div>
+    </div>
+
+    <!-- Navigasi Bawah Soal (Sebelumnya, Jeda, Selanjutnya, Menu) -->
+    <div class="mt-3 pb-2 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Kembali ke Menu Depan -->
+      <button onclick="confirmBackToMenu()"
+        class="px-4 py-3.5 rounded-2xl bg-banjar-dark/90 hover:bg-red-950/80 border border-emerald-700 hover:border-red-400 text-emerald-200 hover:text-red-200 font-bold text-sm sm:text-base flex items-center gap-2 transition active:scale-95">
+        <span>🏠</span>
+        <span>Menu Awal</span>
+      </button>
+
+      <!-- Tombol Utama Navigasi Tengah -->
+      <div class="flex items-center gap-3 sm:gap-4 flex-1 sm:flex-initial justify-center">
+        <button id="btn-prev" onclick="prevQuestion()"
+          class="flex-1 sm:flex-initial px-5 sm:px-7 py-3.5 sm:py-4 rounded-2xl bg-banjar-emerald hover:bg-banjar-mid disabled:opacity-40 disabled:pointer-events-none border-2 border-banjar-gold/40 text-white font-bold text-base sm:text-xl flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
+          <span>⬅</span>
+          <span>Sebelumnya</span>
+        </button>
+
+        <button id="btn-pause" onclick="togglePause()"
+          class="flex-1 sm:flex-initial px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-banjar-dark font-extrabold text-base sm:text-xl flex items-center justify-center gap-2 shadow-lg border-2 border-amber-200 transition active:scale-95">
+          <span id="pause-icon">⏸</span>
+          <span id="pause-text">Jeda</span>
+        </button>
+
+        <button id="btn-next" onclick="nextQuestion()"
+          class="flex-1 sm:flex-initial px-5 sm:px-7 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-banjar-gold to-banjar-goldLight hover:brightness-105 text-banjar-dark font-extrabold text-base sm:text-xl flex items-center justify-center gap-2 shadow-lg border-2 border-amber-200 transition active:scale-95">
+          <span id="next-text">Selanjutnya</span>
+          <span>➡</span>
+        </button>
+      </div>
+
+      <!-- Indikator Mini Lompat Soal (Dropdown Cepat untuk Guru) -->
+      <div class="hidden xl:flex items-center gap-2 bg-banjar-dark/80 border border-banjar-gold/30 rounded-2xl px-3.5 py-2.5">
+        <label for="jump-select" class="text-sm text-emerald-200 font-semibold">Lompat ke:</label>
+        <select id="jump-select" onchange="jumpToQuestion(this.value)"
+          class="bg-banjar-emerald text-banjar-goldLight font-bold text-sm rounded-lg px-2.5 py-1.5 border border-banjar-gold/40 focus:outline-none">
+          <!-- Diisi via JS -->
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. HALAMAN SELESAI ==================== -->
+  <section id="screen-finished" class="hidden flex-1 flex items-center justify-center px-4 sm:px-8 py-6">
+    <div class="w-full max-w-4xl bg-banjar-emerald/90 backdrop-blur-md border-2 border-banjar-gold rounded-3xl p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
+      <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-banjar-gold to-banjar-goldDark flex items-center justify-center text-5xl text-banjar-dark shadow-xl mb-6">
+        🎓
+      </div>
+      <span class="inline-block px-4 py-1 rounded-full bg-banjar-gold/20 border border-banjar-gold/50 text-banjar-goldLight font-bold text-sm uppercase tracking-wider mb-3">
+        Selesai Tayang
+      </span>
+      <h2 class="font-serif text-3xl sm:text-5xl font-extrabold text-white mb-3">
+        Waktu Pengerjaan Selesai!
+      </h2>
+      <p class="text-lg sm:text-2xl text-emerald-100 max-w-2xl mx-auto mb-8 leading-relaxed">
+        Seluruh <strong>20 Soal Remedial Bahasa Banjar</strong> telah selesai ditampilkan. Silakan kumpulkan lembar jawaban siswa atau lanjutkan ke sesi pembahasan kunci jawaban.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+        <button onclick="openAnswerKeyModal()"
+          class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-banjar-gold to-banjar-goldLight hover:brightness-105 text-banjar-dark font-extrabold text-xl shadow-xl border-2 border-amber-200 flex items-center justify-center gap-3 transition active:scale-95">
+          <span>🔑</span>
+          <span>Lihat Kunci Jawaban (1–20)</span>
+        </button>
+
+        <button onclick="startDiscussionFromBeginning()"
+          class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xl border-2 border-emerald-400/50 flex items-center justify-center gap-3 transition active:scale-95 shadow-lg">
+          <span>📖</span>
+          <span>Bahas Soal per Slide</span>
+        </button>
+
+        <button onclick="resetToLanding()"
+          class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-banjar-dark hover:bg-banjar-mid text-banjar-goldLight font-bold text-xl border-2 border-banjar-gold/40 flex items-center justify-center gap-3 transition active:scale-95">
+          <span>🔄</span>
+          <span>Kembali ke Beranda</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. MODAL KUNCI JAWABAN LENGKAP ==================== -->
+  <div id="modal-answer-key" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
+    <div class="bg-banjar-dark border-2 border-banjar-gold rounded-3xl w-full max-w-6xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      
+      <!-- Header Modal -->
+      <div class="px-6 py-4 sm:px-8 sm:py-5 bg-banjar-emerald border-b border-banjar-gold/40 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="font-serif text-2xl sm:text-3xl font-extrabold text-banjar-goldLight">
+            🔑 Kunci Jawaban Lengkap (Soal 1 – 20)
+          </h3>
+          <p class="text-sm sm:text-base text-emerald-200">
+            Mata Pelajaran Budaya dan Bahasa Banjar · Kelas VI
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="toggleKeyViewMode()" id="btn-toggle-key-view"
+            class="px-4 py-2.5 rounded-xl bg-banjar-dark hover:bg-banjar-mid border border-banjar-gold/40 text-banjar-goldLight font-bold text-sm sm:text-base transition">
+            Tampilan Ringkas Huruf
+          </button>
+          <button onclick="closeAnswerKeyModal()"
+            class="px-5 py-2.5 rounded-xl bg-banjar-gold hover:bg-banjar-goldLight text-banjar-dark font-extrabold text-base sm:text-lg shadow transition active:scale-95">
+            ✕ Tutup
+          </button>
+        </div>
+      </div>
+
+      <!-- Konten Daftar Kunci Jawaban -->
+      <div id="answer-key-content" class="p-6 sm:p-8 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Diisi secara dinamis oleh JS -->
+      </div>
+
+      <!-- Footer Modal -->
+      <div class="px-6 py-3.5 bg-banjar-emerald/80 border-t border-banjar-gold/30 flex items-center justify-between">
+        <span class="text-sm text-emerald-200">Klik nomor soal mana saja untuk langsung menayangkannya di layar utama.</span>
+        <button onclick="closeAnswerKeyModal()" class="px-6 py-2 rounded-xl bg-banjar-dark border border-banjar-gold/50 text-white font-bold hover:bg-banjar-mid">
+          Kembali
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. MODAL KONFIRMASI KEMBALI KE MENU ==================== -->
+  <div id="modal-confirm-menu" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-banjar-emerald border-2 border-banjar-gold rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl">
+      <div class="text-4xl mb-3">⚠️</div>
+      <h3 class="text-2xl font-extrabold text-white mb-2">Kembali ke Menu Awal?</h3>
+      <p class="text-emerald-100 text-base mb-6">
+        Tayangan soal yang sedang berjalan akan dihentikan dan timer akan direset.
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button onclick="closeConfirmMenu()"
+          class="flex-1 py-3 px-4 rounded-xl bg-banjar-dark hover:bg-banjar-mid text-white font-bold border border-emerald-600 transition">
+          Batal
+        </button>
+        <button onclick="resetToLanding()"
+          class="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold shadow-lg transition">
+          Ya, Kembali
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT LOGIKA APLIKASI & WEB AUDIO API ==================== -->
+  <script>
+    // 1. DATA 20 SOAL & KUNCI JAWABAN (SESUAI DOKUMEN)
+    const QUESTIONS = [
+      {
+        num: 1,
+        bab: "Bab 1 · Keteladanan Guru Sekumpul",
+        question: "Guru Sekumpul memiliki sifat rendah hati wan kada sombong. Dalam bahasa Banjar, sifat ngini disambat ....",
+        options: {
+          A: "Sabar",
+          B: "Tawadhu",
+          C: "Kada panyarikan",
+          D: "Kada baadu-adu"
+        },
+        answer: "B"
+      },
+      {
+        num: 2,
+        bab: "Bab 2 · Tradisi Batamat Qur’an",
+        question: "Dalam acara Batamat Qur’an, peserta mambaca 22 surah nang dimulai matan surah ....",
+        options: {
+          A: "Al-Fatihah",
+          B: "An-Nas",
+          C: "Ad-Dhuha",
+          D: "Al-Baqarah"
+        },
+        answer: "C"
+      },
+      {
+        num: 3,
+        bab: "Bab 3 · Permainan Tradisional Bagasing",
+        question: "Kayu nang dipilih sabagai bahan gasan maulah gasing dalam permainan Bagasing adalah kayu ....",
+        options: {
+          A: "Kamuning",
+          B: "Jati",
+          C: "Ulin",
+          D: "Pinus"
+        },
+        answer: "A"
+      },
+      {
+        num: 4,
+        bab: "Bab 1 · Keteladanan Guru Sekumpul",
+        question: "Guru Sekumpul dikenal mengajarkan tiga cabang ilmu agama. Tiga ilmu ngitu adalah ....",
+        options: {
+          A: "Nahwu, sharaf, wan balaghah",
+          B: "Syariat, thariqat, wan hakikat",
+          C: "Tajwid, qiraat, wan tafsir",
+          D: "Sejarah, budaya, wan kesenian"
+        },
+        answer: "B"
+      },
+      {
+        num: 5,
+        bab: "Bab 2 · Tradisi Batamat Qur’an",
+        question: "Pakaian nang sasuai gasan babinian dalam acara Batamat Qur’an masyarakat Banjar adalah ....",
+        options: {
+          A: "Baju gamis langkap wan sorban",
+          B: "Baju jubah tilai barenda wan bulang di kapala",
+          C: "Baju kurung wan tapih batik",
+          D: "Kebaya modern wan selendang"
+        },
+        answer: "B"
+      },
+      {
+        num: 6,
+        bab: "Bab 3 · Permainan Tradisional Bagasing",
+        question: "Dalam permainan Bagasing, kegiatan manimbai gasing bini gasan manantukan giliran pemain disambat ....",
+        options: {
+          A: "Mamasang",
+          B: "Manukun",
+          C: "Balandangan",
+          D: "Malilit tali"
+        },
+        answer: "C"
+      },
+      {
+        num: 7,
+        bab: "Bab 1 · Keteladanan Guru Sekumpul",
+        question: "Ngaran halus Guru Sekumpul sabalum dikenal masyarakat sabagai Guru Sekumpul adalah ....",
+        options: {
+          A: "Abdul Ghani",
+          B: "Muhammad Amin Badali",
+          C: "Qusyairi",
+          D: "Zainal Ilmi"
+        },
+        answer: "C"
+      },
+      {
+        num: 8,
+        bab: "Bab 2 · Tradisi Batamat Qur’an",
+        question: "Hiasan tradisional berupa payung nang dihiasi kembang, kertas warna-warni, wan gantungan dalam acara Batamat Qur’an disebut ....",
+        options: {
+          A: "Lapik duduk",
+          B: "Payung kambang",
+          C: "Nasi lakatan",
+          D: "Hintalu bajarang"
+        },
+        answer: "B"
+      },
+      {
+        num: 9,
+        bab: "Bab 3 · Permainan Tradisional Bagasing",
+        question: "Gasing nang digunakan gasan mamukul gasing lawan dalam permainan Bagasing disebut ....",
+        options: {
+          A: "Gasing bini",
+          B: "Gasing halus",
+          C: "Gasing laki",
+          D: "Gasing pamasang"
+        },
+        answer: "C"
+      },
+      {
+        num: 10,
+        bab: "Kosakata Bahasa Banjar",
+        question: "Kata mahadangi dalam bahasa Indonesia artinya ....",
+        options: {
+          A: "Menghalangi",
+          B: "Menunggu",
+          C: "Mengikuti",
+          D: "Meninggalkan"
+        },
+        answer: "B"
+      },
+      {
+        num: 11,
+        bab: "Bab 2 · Tradisi Batamat Qur’an",
+        question: "Makanan khas dalam acara Batamat Qur’an nang diulah matan nasi ketan wan dibentuk kaya gunung disebut ....",
+        options: {
+          A: "Nasi kuning",
+          B: "Nasi lakatan",
+          C: "Nasi kabuli",
+          D: "Nasi putih"
+        },
+        answer: "B"
+      },
+      {
+        num: 12,
+        bab: "Bab 3 · Permainan Tradisional Bagasing",
+        question: "Tali gasing pada zaman bahari diulah matan serat daun ....",
+        options: {
+          A: "Pisang",
+          B: "Kelapa",
+          C: "Kanas (nanas)",
+          D: "Pandan"
+        },
+        answer: "C"
+      },
+      {
+        num: 13,
+        bab: "Bab 2 · Tradisi Batamat Qur’an",
+        question: "Imbah peserta Batamat Qur’an tuntung mambaca surah An-Nas, surah nang dibaca pulang adalah ....",
+        options: {
+          A: "Al-Baqarah",
+          B: "Al-Ikhlas",
+          C: "Al-Fatihah",
+          D: "Al-Falaq"
+        },
+        answer: "C"
+      },
+      {
+        num: 14,
+        bab: "Bab 1 · Keteladanan Guru Sekumpul",
+        question: "Napa alasan pangajian Guru Sekumpul dipindahakan matan Kampung Keraton ka Sekumpul?",
+        options: {
+          A: "Marga jamaah nang datang makin banyak sampai ka jalanan, sahingga parlu wadah nang labih luas.",
+          B: "Marga masyarakat kada katuju lawan pangajian.",
+          C: "Marga Guru Sekumpul handak pindah ka luar negeri.",
+          D: "Marga bangunan langgar sudah dijual."
+        },
+        answer: "A"
+      },
+      {
+        num: 15,
+        bab: "Bab 2 · Tradisi Batamat Qur’an",
+        question: "Napa jumlah bilah paring pada payung kambang biasanya disusun ganjil?",
+        options: {
+          A: "Supaya payung labih hampul diangkat.",
+          B: "Marga dalam ajaran Islam, Allah katuju bilangan ganjil wan ngaran-Nya bajumlah ganjil.",
+          C: "Supaya kertas minyak mudah dipasang.",
+          D: "Marga paring nang tasadia jumlahnya sadikit."
+        },
+        answer: "B"
+      },
+      {
+        num: 16,
+        bab: "Bab 2 · Tradisi Batamat Qur’an",
+        question: "Apa tujuan masyarakat Banjar mempertahankan tradisi marabutakan hintalu bajarang wayah bacaan sampai surah Al-Fiil?",
+        options: {
+          A: "Supaya acara menjadi ribut.",
+          B: "Supaya anak-anak kada bosan.",
+          C: "Baharap supaya nang mamakan hintalu ngitu tarang hatinya wan lakas pintar mambaca Al-Qur'an.",
+          D: "Sabagai tanda peserta sudah lulus sakulah."
+        },
+        answer: "C"
+      },
+      {
+        num: 17,
+        bab: "Bab 3 · Permainan Tradisional Bagasing",
+        question: "Apa pabidaan fungsi gasing laki wan gasing bini dalam permainan Bagasing?",
+        options: {
+          A: "Gasing laki gasan sasaran, gasing bini gasan mamukul.",
+          B: "Gasing laki gasan mamukul, gasing bini dipasang sabagai sasaran.",
+          C: "Kaduanya gasan mamukul lawan.",
+          D: "Kaduanya hanya gasan pajangan."
+        },
+        answer: "B"
+      },
+      {
+        num: 18,
+        bab: "Bab 3 · Permainan Tradisional Bagasing",
+        question: "Nilai pendidikan nang kawa dipalajari matan permainan Bagasing adalah ....",
+        options: {
+          A: "Kajujuran wan sportivitas.",
+          B: "Kasombongan wan kakuasaan.",
+          C: "Kamalasan wan kada disiplin.",
+          D: "Kawanian wan kakasaran."
+        },
+        answer: "A"
+      },
+      {
+        num: 19,
+        bab: "Bab 1 · Keteladanan Guru Sekumpul",
+        question: "Pada tahun 1965, Guru Sekumpul manuntut ilmu ka beberapa daerah. Urutan perjalanan sidin nang bujur adalah ....",
+        options: {
+          A: "Bogor – Bangil – Makkah.",
+          B: "Makkah – Bogor – Bangil.",
+          C: "Bangil – Bogor – Makkah.",
+          D: "Bangil – Makkah – Bogor."
+        },
+        answer: "C"
+      },
+      {
+        num: 20,
+        bab: "Bab 3 · Permainan Tradisional Bagasing",
+        question: "Dua pamain Bagasing mamatuhi aturan giliran, kada curang, wan manarima kakalahan lawan lapang dada. Sikap ngini manunjukakan nilai ....",
+        options: {
+          A: "Kamandirian wan kapintaran.",
+          B: "Kajujuran wan sportivitas.",
+          C: "Kasabaran wan katelitian.",
+          D: "Kawanian wan kakuatan."
+        },
+        answer: "B"
+      }
+    ];
+
+    // 2. STATE APLIKASI
+    let durationPerQuestion = 30; // Default 30 detik
+    let currentIndex = 0;
+    let remainingTime = 30;
+    let timerInterval = null;
+    let isPaused = false;
+    let isSoundEnabled = true;
+    let isDiscussionMode = false;
+    let selectedOptionInDiscussion = null;
+    let isCompactKeyView = false;
+    let audioCtx = null;
+
+    // 3. WEB AUDIO API (EFEK SUARA TANPA FILE EKSTERNAL)
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Bunyi "bip/tik" peringatan saat sisa waktu <= 10 detik
+    function playWarningTick(secondsLeft) {
+      if (!isSoundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        // Nada sedikit lebih tinggi saat 3 detik terakhir
+        const freq = secondsLeft <= 3 ? 980 : 780;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.17);
+      } catch (e) {
+        console.warn("Audio warning skipped:", e);
+      }
+    }
+
+    // Bunyi bel transisi saat waktu habis (0 detik)
+    function playTimeUpChime() {
+      if (!isSoundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25]; // C5 -> E5 lembut & jelas
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+      } catch (e) {
+        console.warn("Audio chime skipped:", e);
+      }
+    }
+
+    function toggleSound() {
+      isSoundEnabled = !isSoundEnabled;
+      const icon = document.getElementById('icon-sound');
+      const label = document.getElementById('label-sound');
+      if (isSoundEnabled) {
+        initAudio();
+        playWarningTick(5);
+        icon.textContent = '🔊';
+        label.textContent = 'Suara Aktif';
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'Suara Mati';
+      }
+    }
+
+    // 4. FULLSCREEN API UNTUK PID
+    function toggleFullscreen() {
+      const label = document.getElementById('label-fullscreen');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().then(() => {
+          label.textContent = 'Keluar Layar Penuh';
+        }).catch(() => {});
+      } else {
+        document.exitFullscreen().then(() => {
+          label.textContent = 'Layar Penuh';
+        }).catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const label = document.getElementById('label-fullscreen');
+      label.textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh';
+    });
+
+    // 5. PENGATURAN WAKTU DI HALAMAN DEPAN
+    function selectPresetTime(seconds) {
+      durationPerQuestion = seconds;
+      document.getElementById('custom-time-input').value = seconds;
+      updateDurationUI();
+    }
+
+    function adjustCustomTime(delta) {
+      let current = parseInt(document.getElementById('custom-time-input').value, 10) || 30;
+      let next = Math.max(10, Math.min(600, current + delta));
+      durationPerQuestion = next;
+      document.getElementById('custom-time-input').value = next;
+      updateDurationUI();
+    }
+
+    function handleCustomTimeInput(val) {
+      let parsed = parseInt(val, 10);
+      if (isNaN(parsed) || parsed < 10) parsed = 10;
+      if (parsed > 600) parsed = 600;
+      durationPerQuestion = parsed;
+      document.getElementById('custom-time-input').value = parsed;
+      updateDurationUI();
+    }
+
+    function updateDurationUI() {
+      // Update badge durasi
+      document.getElementById('selected-duration-badge').textContent = `${durationPerQuestion} Detik`;
+
+      // Highlight tombol preset yang sesuai
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const btnTime = parseInt(btn.getAttribute('data-time'), 10);
+        if (btnTime === durationPerQuestion) {
+          btn.className = "preset-btn py-3 px-2 rounded-xl font-bold text-base sm:text-lg border-2 border-banjar-gold bg-banjar-gold text-banjar-dark transition active:scale-95 shadow-lg";
+        } else {
+          btn.className = "preset-btn py-3 px-2 rounded-xl font-bold text-base sm:text-lg border-2 border-emerald-700 bg-banjar-emerald/60 hover:border-banjar-gold text-white transition active:scale-95";
+        }
+      });
+
+      // Hitung estimasi total waktu (20 soal)
+      const totalSeconds = durationPerQuestion * QUESTIONS.length;
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      document.getElementById('total-exam-estimate').textContent = `${mins} Menit ${secs} Detik`;
+    }
+
+    // 6. NAVIGASI LAYAR & TAYANGAN SOAL
+    function showScreen(screenId) {
+      ['screen-landing', 'screen-quiz', 'screen-finished'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function startQuiz(startIndex = 0, discussionMode = false) {
+      initAudio();
+      currentIndex = startIndex;
+      isDiscussionMode = discussionMode;
+      updateDiscussionModeUI();
+      showScreen('screen-quiz');
+      loadQuestion(currentIndex);
+    }
+
+    function startDiscussionFromBeginning() {
+      startQuiz(0, true);
+    }
+
+    function loadQuestion(index) {
+      clearInterval(timerInterval);
+      isPaused = false;
+      selectedOptionInDiscussion = null;
+      document.getElementById('pause-overlay').classList.add('hidden');
+      updatePauseButtonUI();
+
+      const q = QUESTIONS[index];
+      document.getElementById('q-current-num').textContent = q.num;
+      document.getElementById('q-number-circle').textContent = q.num;
+      document.getElementById('q-bab-badge').textContent = q.bab;
+      document.getElementById('q-text').textContent = q.question;
+      document.getElementById('jump-select').value = index;
+
+      // Update tombol Sebelumnya / Selanjutnya
+      document.getElementById('btn-prev').disabled = (index === 0);
+      document.getElementById('next-text').textContent = (index === QUESTIONS.length - 1) ? "Selesai" : "Selanjutnya";
+
+      // Render Pilihan A, B, C, D
+      renderOptions(q);
+
+      // Sembunyikan feedback pembahasan awal
+      const fbBox = document.getElementById('discussion-feedback');
+      if (isDiscussionMode) {
+        fbBox.classList.remove('hidden');
+        document.getElementById('discussion-feedback-text').textContent =
+          `Klik salah satu pilihan untuk menguji siswa, atau lihat kunci: ${q.answer}. ${q.options[q.answer]}`;
+      } else {
+        fbBox.classList.add('hidden');
+      }
+
+      // Set & jalankan timer
+      remainingTime = durationPerQuestion;
+      updateTimerDisplay();
+      startTimer();
+    }
+
+    function renderOptions(q) {
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const optionText = q.options[letter];
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.id = `option-card-${letter}`;
+        card.onclick = () => handleOptionClick(letter);
+
+        let baseStyle = "w-full text-left p-4 sm:p-5 lg:p-6 rounded-2xl border-2 transition-all flex items-center gap-4 shadow-sm ";
+        let badgeStyle = "shrink-0 w-11 h-11 sm:w-13 sm:h-13 rounded-xl font-extrabold text-xl sm:text-2xl flex items-center justify-center transition-colors ";
+
+        if (isDiscussionMode && selectedOptionInDiscussion) {
+          if (letter === q.answer) {
+            baseStyle += "bg-emerald-100 border-emerald-600 text-emerald-950 ring-4 ring-emerald-500/30";
+            badgeStyle += "bg-emerald-600 text-white";
+          } else if (letter === selectedOptionInDiscussion && letter !== q.answer) {
+            baseStyle += "bg-red-100 border-red-500 text-red-950";
+            badgeStyle += "bg-red-600 text-white";
+          } else {
+            baseStyle += "bg-white/70 border-slate-300 text-slate-600 opacity-75";
+            badgeStyle += "bg-slate-200 text-slate-700";
+          }
+        } else {
+          baseStyle += "bg-white hover:bg-amber-50/80 border-slate-300 hover:border-banjar-goldDark text-slate-900 active:scale-[0.99]";
+          badgeStyle += "bg-banjar-emerald text-banjar-goldLight";
+        }
+
+        card.className = baseStyle;
+        card.innerHTML = `
+          <span class="${badgeStyle}">${letter}</span>
+          <span class="text-lg sm:text-2xl lg:text-[1.45rem] font-bold leading-snug">${optionText}</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function handleOptionClick(letter) {
+      if (!isDiscussionMode) return; // Saat ujian standar berlangsung, klik opsi tidak membocorkan kunci
+      selectedOptionInDiscussion = letter;
+      const q = QUESTIONS[currentIndex];
+      renderOptions(q);
+
+      const fbBox = document.getElementById('discussion-feedback');
+      const fbText = document.getElementById('discussion-feedback-text');
+      fbBox.classList.remove('hidden');
+
+      if (letter === q.answer) {
+        fbBox.className = "mt-5 px-5 py-3 rounded-2xl bg-emerald-100 border-2 border-emerald-600 text-emerald-950 font-bold text-base sm:text-lg flex items-center justify-between";
+        fbText.textContent = `✅ Bujur! Jawaban yang tepat adalah ${q.answer}. ${q.options[q.answer]}`;
+      } else {
+        fbBox.className = "mt-5 px-5 py-3 rounded-2xl bg-red-100 border-2 border-red-500 text-red-950 font-bold text-base sm:text-lg flex items-center justify-between";
+        fbText.textContent = `❌ Kurang tepat. Kunci jawaban yang bujur adalah ${q.answer}. ${q.options[q.answer]}`;
+      }
+    }
+
+    function toggleDiscussionMode() {
+      isDiscussionMode = !isDiscussionMode;
+      selectedOptionInDiscussion = null;
+      updateDiscussionModeUI();
+      loadQuestion(currentIndex);
+    }
+
+    function updateDiscussionModeUI() {
+      const btn = document.getElementById('btn-discussion-mode');
+      const dot = document.getElementById('discussion-dot');
+      const label = document.getElementById('discussion-label');
+
+      if (isDiscussionMode) {
+        btn.className = "px-4 py-2 rounded-xl border-2 border-banjar-gold bg-banjar-gold text-banjar-dark text-sm sm:text-base font-extrabold flex items-center gap-2 transition active:scale-95 shadow";
+        dot.className = "w-3 h-3 rounded-full bg-banjar-dark";
+        label.textContent = "Mode Pembahasan Aktif";
+      } else {
+        btn.className = "px-4 py-2 rounded-xl border border-banjar-gold/40 bg-banjar-dark/70 hover:bg-banjar-mid text-sm sm:text-base font-semibold text-emerald-100 flex items-center gap-2 transition active:scale-95";
+        dot.className = "w-3 h-3 rounded-full bg-emerald-400";
+        label.textContent = "Mode Tayangan Ujian";
+      }
+    }
+
+    // 7. LOGIKA TIMER COUNTDOWN & PERINGATAN 10 DETIK
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isPaused) return;
+
+        remainingTime--;
+        updateTimerDisplay();
+
+        // Peringatan bunyi ketika sisa waktu <= 10 detik dan > 0
+        if (remainingTime <= 10 && remainingTime > 0) {
+          playWarningTick(remainingTime);
+        }
+
+        // Waktu habis -> bunyi bel & pindah otomatis
+        if (remainingTime <= 0) {
+          clearInterval(timerInterval);
+          playTimeUpChime();
+          setTimeout(() => {
+            if (currentIndex < QUESTIONS.length - 1) {
+              currentIndex++;
+              loadQuestion(currentIndex);
+            } else {
+              finishQuiz();
+            }
+          }, 450);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, remainingTime) / 60);
+      const secs = Math.max(0, remainingTime) % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      document.getElementById('timer-display').textContent = formatted;
+
+      // Update Progress Bar Waktu
+      const pct = Math.max(0, (remainingTime / durationPerQuestion) * 100);
+      const bar = document.getElementById('time-progress-bar');
+      bar.style.width = `${pct}%`;
+
+      // Status visual merah menyala saat <= 10 detik
+      const timerBox = document.getElementById('timer-box');
+      if (remainingTime <= 10 && remainingTime > 0) {
+        timerBox.classList.add('timer-urgent');
+        bar.className = "h-full bg-red-500 transition-all duration-300";
+      } else {
+        timerBox.classList.remove('timer-urgent');
+        bar.className = "h-full bg-gradient-to-r from-banjar-gold to-banjar-goldLight transition-all duration-300";
+      }
+    }
+
+    // 8. KONTROL TOMBOL NAVIGASI BAWAH (SEBELUMNYA, JEDA, SELANJUTNYA)
+    function togglePause() {
+      isPaused = !isPaused;
+      const overlay = document.getElementById('pause-overlay');
+      if (isPaused) {
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+      updatePauseButtonUI();
+    }
+
+    function updatePauseButtonUI() {
+      const btn = document.getElementById('btn-pause');
+      const icon = document.getElementById('pause-icon');
+      const text = document.getElementById('pause-text');
+      if (isPaused) {
+        btn.className = "flex-1 sm:flex-initial px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-banjar-dark font-extrabold text-base sm:text-xl flex items-center justify-center gap-2 shadow-lg border-2 border-emerald-200 transition active:scale-95";
+        icon.textContent = "▶";
+        text.textContent = "Lanjutkan";
+      } else {
+        btn.className = "flex-1 sm:flex-initial px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-banjar-dark font-extrabold text-base sm:text-xl flex items-center justify-center gap-2 shadow-lg border-2 border-amber-200 transition active:scale-95";
+        icon.textContent = "⏸";
+        text.textContent = "Jeda";
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        loadQuestion(currentIndex);
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        loadQuestion(currentIndex);
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function jumpToQuestion(val) {
+      const idx = parseInt(val, 10);
+      if (!isNaN(idx) && idx >= 0 && idx < QUESTIONS.length) {
+        currentIndex = idx;
+        loadQuestion(currentIndex);
+      }
+    }
+
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      showScreen('screen-finished');
+    }
+
+    function confirmBackToMenu() {
+      if (!isPaused) togglePause();
+      document.getElementById('modal-confirm-menu').classList.remove('hidden');
+    }
+
+    function closeConfirmMenu() {
+      document.getElementById('modal-confirm-menu').classList.add('hidden');
+    }
+
+    function resetToLanding() {
+      clearInterval(timerInterval);
+      isPaused = false;
+      closeConfirmMenu();
+      showScreen('screen-landing');
+    }
+
+    // 9. MODAL KUNCI JAWABAN LENGKAP
+    function openAnswerKeyModal() {
+      renderAnswerKeyContent();
+      document.getElementById('modal-answer-key').classList.remove('hidden');
+    }
+
+    function closeAnswerKeyModal() {
+      document.getElementById('modal-answer-key').classList.add('hidden');
+    }
+
+    function toggleKeyViewMode() {
+      isCompactKeyView = !isCompactKeyView;
+      const btn = document.getElementById('btn-toggle-key-view');
+      btn.textContent = isCompactKeyView ? "Tampilan Lengkap + Teks" : "Tampilan Ringkas Huruf";
+      renderAnswerKeyContent();
+    }
+
+    function renderAnswerKeyContent() {
+      const container = document.getElementById('answer-key-content');
+      container.innerHTML = '';
+
+      if (isCompactKeyView) {
+        container.className = "p-6 sm:p-8 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4";
+        QUESTIONS.forEach((q, idx) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.onclick = () => {
+            closeAnswerKeyModal();
+            startQuiz(idx, true);
+          };
+          item.className = "p-4 rounded-2xl bg-banjar-emerald/90 hover:bg-banjar-mid border-2 border-banjar-gold/50 flex items-center justify-between transition active:scale-95 shadow";
+          item.innerHTML = `
+            <span class="text-lg font-bold text-emerald-200">No. ${q.num}</span>
+            <span class="w-10 h-10 rounded-xl bg-banjar-gold text-banjar-dark font-extrabold text-xl flex items-center justify-center shadow">${q.answer}</span>
+          `;
+          container.appendChild(item);
+        });
+      } else {
+        container.className = "p-6 sm:p-8 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4";
+        QUESTIONS.forEach((q, idx) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.onclick = () => {
+            closeAnswerKeyModal();
+            startQuiz(idx, true);
+          };
+          item.className = "text-left p-4 rounded-2xl bg-banjar-emerald/80 hover:bg-banjar-mid border border-banjar-gold/35 flex items-start gap-3.5 transition active:scale-[0.99]";
+          item.innerHTML = `
+            <span class="shrink-0 w-9 h-9 rounded-xl bg-banjar-gold text-banjar-dark font-extrabold text-base flex items-center justify-center mt-0.5">
+              ${q.num}
+            </span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-emerald-100 line-clamp-2 mb-1.5">${q.question}</p>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-banjar-dark border border-banjar-gold/50">
+                <span class="text-banjar-goldLight font-extrabold text-sm">Kunci ${q.answer}:</span>
+                <span class="text-white font-semibold text-sm">${q.options[q.answer]}</span>
+              </div>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+      }
+    }
+
+    // 10. INISIALISASI DROPDOWN LOMPAT SOAL & KEYBOARD SHORTCUT
+    function initJumpDropdown() {
+      const select = document.getElementById('jump-select');
+      QUESTIONS.forEach((q, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `Soal ${q.num}`;
+        select.appendChild(opt);
+      });
+    }
+
+    // Dukungan Tombol Keyboard (Spasi = Jeda, Panah Kiri/Kanan = Sebelumnya/Selanjutnya)
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('screen-quiz').classList.contains('hidden');
+      const modalKeyVisible = !document.getElementById('modal-answer-key').classList.contains('hidden');
+      if (!quizVisible || modalKeyVisible) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePause();
+      } else if (e.code === 'ArrowRight') {
+        nextQuestion();
+      } else if (e.code === 'ArrowLeft') {
+        prevQuestion();
+      }
+    });
+
+    // Jalankan inisialisasi saat halaman dimuat
+    window.onload = function () {
+      updateDurationUI();
+      initJumpDropdown();
+    };
+  </script>
+</body>
+</html>
